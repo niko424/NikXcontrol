@@ -20,7 +20,11 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        buildUi()
+        try { buildUi() } catch (e: Exception) {
+            setContentView(TextView(this).apply {
+                text = "ERR: ${e.message}"; setTextColor(Color.RED); textSize = 14f
+            })
+        }
     }
 
     private fun buildUi() {
@@ -31,58 +35,49 @@ class MainActivity : AppCompatActivity() {
         }
 
         root.addView(TextView(this).apply {
-            text = "[ LAB DASHBOARD ]\nNikoOffiaciall SR ||"
-            textSize = 17f
-            setTextColor(Color.parseColor("#0B0B12"))
-            setTypeface(null, Typeface.BOLD)
+            text = "NIKOXRAT PROJECT\nNikoOffiaciall SR ||"
+            textSize = 17f; setTextColor(Color.parseColor("#0B0B12")); setTypeface(null, Typeface.BOLD)
         })
 
-        // status device
-        val bm = getSystemService(BATTERY_SERVICE) as BatteryManager
-        val bat = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+        val bat = try {
+            (getSystemService(BATTERY_SERVICE) as BatteryManager).getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+        } catch (_: Exception) { -1 }
+
         val status = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(22, 22, 22, 22)
+            orientation = LinearLayout.VERTICAL; setPadding(22, 22, 22, 22)
             background = GradientDrawable().apply {
-                setColor(Color.WHITE)
-                cornerRadius = 22f
-                setStroke(5, Color.parseColor("#0B0B12"))
+                setColor(Color.WHITE); cornerRadius = 22f; setStroke(5, Color.parseColor("#0B0B12"))
             }
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { setMargins(0, 20, 0, 20) }
         }
         status.addView(TextView(this).apply {
-            text = "${Build.MANUFACTURER} ${Build.MODEL}"
-            textSize = 14f; setTextColor(Color.parseColor("#0B0B12")); setTypeface(null, Typeface.BOLD)
+            text = "${Build.MANUFACTURER} ${Build.MODEL}"; textSize = 14f
+            setTextColor(Color.parseColor("#0B0B12")); setTypeface(null, Typeface.BOLD)
         })
         status.addView(TextView(this).apply {
-            text = "BATERAI $bat%"
-            textSize = 12f; setTextColor(Color.parseColor("#0B0B12"))
+            text = "BATERAI ${if (bat >= 0) "$bat%" else "?"}"; textSize = 12f; setTextColor(Color.parseColor("#0B0B12"))
         })
         root.addView(status)
 
         root.addView(TextView(this).apply {
-            text = "PILIH MENU"
-            textSize = 12f; setTextColor(Color.parseColor("#64748B")); setTypeface(null, Typeface.BOLD)
-            setPadding(0, 0, 0, 12)
+            text = "PILIH MENU"; textSize = 12f; setTextColor(Color.parseColor("#64748B"))
+            setTypeface(null, Typeface.BOLD); setPadding(0, 0, 0, 12)
         })
 
-        // grid 2 kolom
-        val grid = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-        }
+        val grid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val row1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        row1.addView(btnTile("SENTER", "⚡", "#FFC93C") { toggleTorch() }, 1)
-        row1.addView(btnTile("LOCK LAYAR", "🔒", "#FF8AA8") { showLockOverlay() }, 1)
+        row1.addView(btnTile("SENTER", "⚡", "#FFC93C") { toggleTorch() })
+        row1.addView(btnTile("LOCK LAYAR", "🔒", "#FF8AA8") { showLockOverlay() })
         grid.addView(row1)
 
         val row2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        row2.addView(btnTile("LOCK APP", "⊞", "#7FB8FF") { showLockOverlay(true) }, 1)
-        row2.addView(btnTile("CAMERA", "📷", "#FFA43C") { openCamera() }, 1)
+        row2.addView(btnTile("LOCK APP", "⊞", "#7FB8FF") { showLockOverlay() })
+        row2.addView(btnTile("CAMERA", "📷", "#FFA43C") { openCamera() })
         grid.addView(row2)
 
         val row3 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        row3.addView(btnTile("LOCK V2 (HTML)", "</>", "#4CE0B3") { showLockOverlay() }, 1)
-        row3.addView(btnTile("STATUS", "ℹ", "#B8B8C8") { toast("Torch: ${if (torchOn) "ON" else "OFF"}") }, 1)
+        row3.addView(btnTile("LOCK V2", "</>", "#4CE0B3") { showLockOverlay() })
+        row3.addView(btnTile("STATUS", "ℹ", "#B8B8C8") { toast("Torch: ${if (torchOn) "ON" else "OFF"}") })
         grid.addView(row3)
 
         root.addView(grid)
@@ -92,23 +87,14 @@ class MainActivity : AppCompatActivity() {
 
     private fun btnTile(label: String, ico: String, color: String, onClick: () -> Unit): View {
         val tile = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
             setPadding(18, 24, 18, 24)
-            background = GradientDrawable().apply {
-                setColor(Color.parseColor(color))
-                cornerRadius = 18f
-                setStroke(5, Color.parseColor("#0B0B12"))
-            }
+            background = GradientDrawable().apply { setColor(Color.parseColor(color)); cornerRadius = 18f; setStroke(5, Color.parseColor("#0B0B12")) }
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(6, 6, 6, 6) }
             setOnClickListener { onClick() }
         }
-        tile.addView(TextView(this).apply {
-            text = ico; textSize = 22f; gravity = Gravity.CENTER; setTextColor(Color.parseColor("#0B0B12"))
-        })
-        tile.addView(TextView(this).apply {
-            text = label; textSize = 12f; setTypeface(null, Typeface.BOLD); setTextColor(Color.parseColor("#0B0B12")); gravity = Gravity.CENTER
-        })
+        tile.addView(TextView(this).apply { text = ico; textSize = 22f; gravity = Gravity.CENTER; setTextColor(Color.parseColor("#0B0B12")) })
+        tile.addView(TextView(this).apply { text = label; textSize = 12f; setTypeface(null, Typeface.BOLD); setTextColor(Color.parseColor("#0B0B12")); gravity = Gravity.CENTER })
         return tile
     }
 
@@ -124,32 +110,23 @@ class MainActivity : AppCompatActivity() {
         } catch (e: Exception) { toast("err: ${e.message}") }
     }
 
-    private fun showLockOverlay(kiosk: Boolean = false) {
+    private fun showLockOverlay() {
         if (overlayView != null) return
+        if (Build.VERSION.SDK_INT >= 23 && !android.provider.Settings.canDrawOverlays(this)) {
+            toast("izin overlay belum"); return
+        }
         val wm = getSystemService(WINDOW_SERVICE) as android.view.WindowManager
         val ll = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setBackgroundColor(Color.parseColor("#0B0B12"))
-            setPadding(40, 60, 40, 60)
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+            setBackgroundColor(Color.parseColor("#0B0B12")); setPadding(40, 60, 40, 60)
         }
-        ll.addView(TextView(this).apply {
-            text = "LAYAR TERKUNCI"
-            textSize = 22f; setTextColor(Color.WHITE); setTypeface(null, Typeface.BOLD)
-        })
-        ll.addView(TextView(this).apply {
-            text = "Ini overlay lokal di HP kamu sendiri."
-            textSize = 12f; setTextColor(Color.parseColor("#AAB2C0")); setPadding(0, 12, 0, 24)
-        })
-        ll.addView(Button(this).apply {
-            text = "UNLOCK"
-            setOnClickListener { hideLockOverlay() }
-        })
+        ll.addView(TextView(this).apply { text = "LAYAR TERKUNCI"; textSize = 22f; setTextColor(Color.WHITE); setTypeface(null, Typeface.BOLD) })
+        ll.addView(TextView(this).apply { text = "overlay lokal HP kamu"; textSize = 12f; setTextColor(Color.parseColor("#AAB2C0")); setPadding(0, 12, 0, 24) })
+        ll.addView(Button(this).apply { text = "UNLOCK"; setOnClickListener { hideLockOverlay() } })
         val lp = android.view.WindowManager.LayoutParams(
             android.view.WindowManager.LayoutParams.MATCH_PARENT,
             android.view.WindowManager.LayoutParams.MATCH_PARENT,
-            if (Build.VERSION.SDK_INT >= 26) android.view.WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-            else android.view.WindowManager.LayoutParams.TYPE_PHONE,
+            if (Build.VERSION.SDK_INT >= 26) android.view.WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else android.view.WindowManager.LayoutParams.TYPE_PHONE,
             android.view.WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             android.graphics.PixelFormat.TRANSLUCENT
         )
@@ -169,8 +146,5 @@ class MainActivity : AppCompatActivity() {
 
     private fun toast(m: String) { Toast.makeText(this, m, Toast.LENGTH_SHORT).show() }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        hideLockOverlay()
-    }
+    override fun onDestroy() { super.onDestroy(); hideLockOverlay() }
 }
